@@ -1,0 +1,10 @@
+{
+  "name": "Serah John — Backend Developer Portfolio",
+  "description": "Portfolio, printable resume, and real-time Gemini Live speech-to-speech translator for Serah John, Backend Developer in Benue, Nigeria.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
