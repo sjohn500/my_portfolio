@@ -61,15 +61,16 @@ export function ResumeView({ photoDataUrl, onPhotoChange }: ResumeViewProps) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Toolbar hidden during PDF print */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl px-5 py-4">
-        <div>
+      <div className="no-print flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl px-6 py-4">
+        <div className="space-y-0.5">
           <h3 className="text-base font-semibold text-slate-900">
-            Printable A4 Resume (Two-Column Template)
+            Printable A4 Resume
           </h3>
           <p className="text-xs text-slate-600">
-            Upload your headshot directly into the circular frame, then click Print / Save as PDF.
+            Add your headshot to the circular sidebar frame and export a clean
+            single-page PDF.
           </p>
         </div>
 
@@ -118,9 +119,9 @@ export function ResumeView({ photoDataUrl, onPhotoChange }: ResumeViewProps) {
         </p>
       )}
 
-      {/* A4 Two-Column Resume Sheet */}
-      <div className="overflow-x-auto pb-2">
-        <div className="print-only-resume mx-auto w-[210mm] min-h-[297mm] bg-white border border-slate-200 grid grid-cols-[33%_67%] shadow-sm">
+      {/* A4 Drafting Desk Framing (collapses away on print) */}
+      <div className="bg-slate-100/80 border border-slate-200 rounded-2xl p-4 sm:p-8 overflow-x-auto print:bg-transparent print:border-0 print:p-0 print:overflow-visible">
+        <div className="print-only-resume mx-auto w-[210mm] min-h-[297mm] bg-white grid grid-cols-[33%_67%] shadow-[0_4px_24px_rgba(15,23,42,0.08)]">
           {/* LEFT NAVY SIDEBAR */}
           <aside className="bg-[#0C3559] text-white px-6 py-8 flex flex-col gap-6">
             {/* Circular Headshot */}

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
+  Copy,
+  Check,
   Languages,
   Mic,
   MicOff,
   Square,
   Trash2,
   Volume2,
-  AlertCircle,
 } from "lucide-react";
 import { PRESET_VOICES, TARGET_LANGUAGES } from "../data/portfolio";
 import { float32ToInt16Base64, PcmPlayer } from "../utils/audioPcm";
@@ -32,6 +34,7 @@ export function LiveTranslator() {
   const [liveInput, setLiveInput] = useState("");
   const [liveOutput, setLiveOutput] = useState("");
   const [turns, setTurns] = useState<TranscriptTurn[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const mutedRef = useRef(false);
@@ -217,7 +220,6 @@ export function LiveTranslator() {
             data?: string;
             text?: string;
             message?: string;
-            reason?: string;
           };
 
           if (msg.type === "ready") {
@@ -323,30 +325,42 @@ export function LiveTranslator() {
     }
   };
 
+  const handleCopyTurn = async (turn: TranscriptTurn) => {
+    try {
+      await navigator.clipboard.writeText(turn.outputText);
+      setCopiedId(turn.id);
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
   const selectedLanguage = TARGET_LANGUAGES.find((l) => l.code === targetLang);
   const isStreaming = status === "live" || status === "connecting";
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      {/* Control Header */}
+    <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.03)] overflow-hidden">
+      {/* Top Studio Header */}
       <div className="p-6 md:p-8 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div className="space-y-1.5 max-w-xl">
-          <div className="flex items-center gap-2.5 text-sm font-medium text-[#0C3559]">
-            <Languages className="w-4 h-4 text-blue-600 shrink-0" />
-            <span>Real-Time Speech-to-Speech Interpreter</span>
+        <div className="space-y-2 max-w-xl">
+          <div className="flex items-center gap-2.5 text-xs font-medium text-slate-600">
+            <Languages className="w-4 h-4 text-[#0C3559] shrink-0" />
+            <span>Speech-to-Speech Interpreter</span>
             <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
             <span
-              className={`tabular-nums text-xs font-medium ${
+              className={`tabular-nums font-semibold ${
                 status === "live"
                   ? "text-emerald-700"
-                  : status === "error"
-                    ? "text-red-700"
-                    : "text-slate-500"
+                  : status === "connecting"
+                    ? "text-blue-700"
+                    : status === "error"
+                      ? "text-red-700"
+                      : "text-slate-500"
               }`}
             >
-              {status === "idle" && "Ready"}
+              {status === "idle" && "Standby"}
               {status === "connecting" && "Connecting"}
               {status === "live" && "Live Audio Active"}
               {status === "error" && "Connection Error"}
@@ -355,9 +369,10 @@ export function LiveTranslator() {
           <h3 className="text-xl md:text-2xl font-semibold text-slate-900 tracking-tight">
             Speak naturally and hear instant voice translation
           </h3>
-          <p className="text-sm text-slate-600">
-            Streams 16 kHz microphone audio through a server-side WebSocket bridge and plays back 24 kHz translated speech in{" "}
-            <span className="font-medium text-slate-900">
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Streams 16 kHz microphone audio over a WebSocket bridge and plays
+            back 24 kHz translated speech in{" "}
+            <span className="font-semibold text-slate-900">
               {selectedLanguage?.name ?? targetLang}
             </span>
             .
@@ -407,16 +422,18 @@ export function LiveTranslator() {
         </div>
       </div>
 
-      {/* Configuration Bar */}
-      <div className="px-6 md:px-8 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <span className="font-medium whitespace-nowrap">Translate to</span>
+      {/* Settings & Audio Input Meter */}
+      <div className="px-6 md:px-8 py-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-5">
+        <div className="flex flex-wrap items-center gap-5">
+          <label className="flex items-center gap-2.5 text-sm text-slate-700">
+            <span className="font-medium text-slate-600 whitespace-nowrap">
+              Target language
+            </span>
             <select
               value={targetLang}
               disabled={isStreaming}
               onChange={(e) => setTargetLang(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-60"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0C3559]/30 disabled:opacity-60"
             >
               {TARGET_LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -426,13 +443,15 @@ export function LiveTranslator() {
             </select>
           </label>
 
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <span className="font-medium whitespace-nowrap">Voice</span>
+          <label className="flex items-center gap-2.5 text-sm text-slate-700">
+            <span className="font-medium text-slate-600 whitespace-nowrap">
+              Voice
+            </span>
             <select
               value={voiceName}
               disabled={isStreaming}
               onChange={(e) => setVoiceName(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-60"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0C3559]/30 disabled:opacity-60"
             >
               {PRESET_VOICES.map((voice) => (
                 <option key={voice.id || "auto"} value={voice.id}>
@@ -442,24 +461,23 @@ export function LiveTranslator() {
             </select>
           </label>
 
-          <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={echoTarget}
               disabled={isStreaming}
               onChange={(e) => setEchoTarget(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 disabled:opacity-60"
+              className="h-4 w-4 rounded border-slate-300 text-[#0C3559] focus:ring-[#0C3559] disabled:opacity-60"
             />
             <span>Echo target-language speech</span>
           </label>
         </div>
 
-        {/* Real-time Mic Level Meter */}
-        <div className="flex items-center gap-3 min-w-[180px]">
-          <Volume2 className="w-4 h-4 text-slate-500 shrink-0" />
-          <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div className="flex items-center gap-3 min-w-[190px]">
+          <Volume2 className="w-4 h-4 text-slate-400 shrink-0" />
+          <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-blue-600 transition-[width] duration-75"
+              className="h-full bg-[#0C3559] transition-[width] duration-75"
               style={{ width: `${inputLevel}%` }}
             />
           </div>
@@ -473,23 +491,23 @@ export function LiveTranslator() {
       {errorMessage && (
         <div
           role="alert"
-          className="mx-6 md:mx-8 mt-5 p-3.5 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-start gap-2.5"
+          className="mx-6 md:mx-8 mt-6 p-4 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-start gap-2.5"
         >
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* Live Dual Transcript */}
-      <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
+      {/* Split Live Transcript Stream (no nested card borders, clean hairline divider) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+        <div className="p-6 md:p-8 space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-medium text-slate-700">
+            <span className="font-semibold text-slate-800">
               Spoken Input Transcript
             </span>
-            <span className="font-mono">16 kHz PCM</span>
+            <span className="font-mono tabular-nums">16 kHz PCM</span>
           </div>
-          <div className="min-h-[112px] p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-relaxed">
+          <div className="min-h-[120px] text-[15px] text-slate-700 leading-relaxed">
             {liveInput ? (
               liveInput
             ) : (
@@ -502,33 +520,33 @@ export function LiveTranslator() {
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="p-6 md:p-8 space-y-3 bg-slate-50/40">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-medium text-slate-700">
+            <span className="font-semibold text-slate-800">
               Translated Output ({selectedLanguage?.name ?? targetLang})
             </span>
-            <span className="font-mono">24 kHz Audio</span>
+            <span className="font-mono tabular-nums">24 kHz Audio</span>
           </div>
-          <div className="min-h-[112px] p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 leading-relaxed">
+          <div className="min-h-[120px] text-[15px] text-slate-900 leading-relaxed">
             {liveOutput ? (
               liveOutput
             ) : (
               <span className="text-slate-400">
                 {status === "live"
                   ? "Translated speech and text will stream here..."
-                  : "Translated speech audio and transcript appear here."}
+                  : "Translated audio playback and transcript appear here."}
               </span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Turn History */}
+      {/* Completed Turn Log */}
       {turns.length > 0 && (
-        <div className="px-6 md:px-8 pb-6 md:pb-8 border-t border-slate-200 pt-5">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-semibold text-slate-900">
-              Recent Translation Turns ({turns.length})
+        <div className="border-t border-slate-200 px-6 md:px-8 py-6 bg-slate-50/50">
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="text-sm font-semibold text-slate-900 tabular-nums">
+              Completed Turns ({turns.length})
             </h4>
             <button
               type="button"
@@ -540,24 +558,45 @@ export function LiveTranslator() {
             </button>
           </div>
 
-          <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg bg-white">
+          <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white">
             {turns.map((turn) => (
               <div
                 key={turn.id}
-                className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"
+                className="p-4 md:px-5 grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-start text-sm"
               >
                 <div>
                   <div className="text-xs text-slate-500 mb-1 tabular-nums">
                     Input · {turn.timestamp}
                   </div>
-                  <p className="text-slate-700">{turn.inputText}</p>
+                  <p className="text-slate-700 leading-relaxed">
+                    {turn.inputText}
+                  </p>
                 </div>
                 <div>
                   <div className="text-xs text-slate-500 mb-1">
-                    {turn.targetLanguage} Translation
+                    {turn.targetLanguage}
                   </div>
-                  <p className="text-slate-900 font-medium">{turn.outputText}</p>
+                  <p className="text-slate-900 font-medium leading-relaxed">
+                    {turn.outputText}
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyTurn(turn)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {copiedId === turn.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               </div>
             ))}
           </div>
