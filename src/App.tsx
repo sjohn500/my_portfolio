@@ -16,7 +16,7 @@ const CIRCUIT_WALLPAPER_IMAGE = "/assets/aistudio/__6a2022e8.jpeg";
 
 const HERO_MOVING_WORDS = [
   "modular CLI tools",
-  "tested RESTful APIs",
+  "tested Python suites",
   "Go & Python systems",
   "clean backend logic",
 ];
@@ -245,8 +245,8 @@ export default function App() {
                     }}
                     className="text-base md:text-[17px] text-slate-200 max-w-xl leading-relaxed"
                   >
-                    Backend Developer engineering reliable CLI tools, RESTful
-                    APIs, and text-processing pipelines in{" "}
+                    Backend Developer engineering reliable CLI tools, modular
+                    backend utilities, and text-processing pipelines in{" "}
                     <span className="font-semibold text-white">Go</span> and{" "}
                     <span className="font-semibold text-white">Python</span>,
                     verified from first principles with{" "}
@@ -327,7 +327,7 @@ export default function App() {
                             className="invisible select-none"
                             aria-hidden="true"
                           >
-                            &quot;tested RESTful APIs&quot;,
+                            &quot;tested Python suites&quot;,
                           </span>
                           <AnimatePresence initial={false}>
                             <motion.span
@@ -358,14 +358,12 @@ export default function App() {
                         </span>
                         {",\n  "}
                         <span className="text-[#0C3559] font-semibold">
-                          "stack"
+                          "core_stack"
                         </span>
                         {": ["}
                         <span className="text-sky-700">"Python"</span>
                         {", "}
                         <span className="text-sky-700">"Go"</span>
-                        {", "}
-                        <span className="text-sky-700">"PostgreSQL"</span>
                         {"],\n  "}
                         <span className="text-[#0C3559] font-semibold">
                           "testing"

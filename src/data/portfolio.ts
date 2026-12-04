@@ -44,7 +44,7 @@ export const PROFILE = {
   trainingSummary:
     "Completed project-based backend engineering training focused on Go, Python, modular architecture, automated testing, and explaining system logic clearly.",
   summary:
-    "Backend Developer with hands-on experience building modular CLI tools, RESTful services, data-processing pipelines, and automated test suites in Python and Go. Focused on clean system architecture, separation of concerns, strict input validation, and verified testing using pytest and unittest.mock. Experienced in building collaborative team and solo applications integrating PostgreSQL, React, and LLM APIs.",
+    "Backend Developer focused on Python and Go (Golang), building modular CLI tools, text-processing pipelines, and automated test suites with pytest and unittest.mock. Grounded in clean system architecture, separation of concerns, strict input validation, and first-principles problem solving, with foundational exposure to REST APIs, PostgreSQL, React, and LLM integrations from collaborative projects.",
 };
 
 export const PROJECTS: ProjectItem[] = [
@@ -116,7 +116,7 @@ export const RESUME_SKILL_GROUPS: ResumeSkillGroup[] = [
     items: ["Python", "Go (Golang)"],
   },
   {
-    category: "Backend & Testing",
+    category: "CLI & Testing",
     items: [
       "CLI Tools & Subprocess",
       "pytest & unittest.mock",
@@ -125,12 +125,12 @@ export const RESUME_SKILL_GROUPS: ResumeSkillGroup[] = [
     ],
   },
   {
-    category: "Working Knowledge",
+    category: "Familiar With",
     items: [
-      "RESTful APIs",
-      "PostgreSQL & SQL",
-      "React & JavaScript",
-      "LLM API Integration",
+      "RESTful APIs (Basic)",
+      "PostgreSQL & SQL (Basic)",
+      "React & JavaScript (Basic)",
+      "LLM API Integration (Basic)",
     ],
   },
   {
