@@ -10,9 +10,9 @@ export interface ProjectItem {
   repoUrl: string;
 }
 
-export interface ResumeSkillBar {
-  name: string;
-  level: number;
+export interface ResumeSkillGroup {
+  category: string;
+  items: string[];
 }
 
 export interface SkillFilterOption {
@@ -110,17 +110,37 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
-export const RESUME_SKILLS: ResumeSkillBar[] = [
-  { name: "Python", level: 90 },
-  { name: "Go (Golang)", level: 85 },
-  { name: "RESTful APIs", level: 85 },
-  { name: "PostgreSQL & SQL", level: 80 },
-  { name: "Testing (pytest / unittest)", level: 85 },
-  { name: "Git & GitHub", level: 90 },
-  { name: "React & JavaScript", level: 75 },
-  { name: "Modular Architecture", level: 85 },
-  { name: "Problem Solving", level: 90 },
-  { name: "Technical Communication", level: 90 },
+export const RESUME_SKILL_GROUPS: ResumeSkillGroup[] = [
+  {
+    category: "Core Languages",
+    items: ["Python", "Go (Golang)"],
+  },
+  {
+    category: "Backend & Testing",
+    items: [
+      "CLI Tools & Subprocess",
+      "pytest & unittest.mock",
+      "Git & GitHub",
+      "PyInstaller & Linux / Zsh",
+    ],
+  },
+  {
+    category: "Working Knowledge",
+    items: [
+      "RESTful APIs",
+      "PostgreSQL & SQL",
+      "React & JavaScript",
+      "LLM API Integration",
+    ],
+  },
+  {
+    category: "Practices",
+    items: [
+      "Modular Architecture",
+      "Input & Error Handling",
+      "Technical Communication",
+    ],
+  },
 ];
 
 export const SKILL_FILTERS: SkillFilterOption[] = [

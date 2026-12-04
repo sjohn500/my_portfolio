@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Mail, Phone, MapPin, Github, Linkedin, Printer, Upload, X } from "lucide-react";
-import { PROFILE, PROJECTS, RESUME_SKILLS } from "../data/portfolio";
+import { PROFILE, PROJECTS, RESUME_SKILL_GROUPS } from "../data/portfolio";
 
 const PHOTO_STORAGE_KEY = "serah_john_resume_photo_v1";
 
@@ -199,16 +199,25 @@ export function ResumeView({ photoDataUrl, onPhotoChange }: ResumeViewProps) {
               <h4 className="text-[13px] font-bold tracking-wider uppercase border-b border-white/30 pb-1.5 mb-3">
                 Skills
               </h4>
-              <div className="space-y-2.5">
-                {RESUME_SKILLS.map((skill) => (
-                  <div key={skill.name}>
-                    <span className="block text-[11.5px] mb-1">{skill.name}</span>
-                    <div className="w-full h-[5px] bg-white/20 rounded-xs overflow-hidden">
-                      <div
-                        className="h-full bg-sky-400"
-                        style={{ width: `${skill.level}%` }}
-                      />
+              <div className="space-y-3">
+                {RESUME_SKILL_GROUPS.map((group) => (
+                  <div key={group.category}>
+                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-sky-300 mb-1">
+                      {group.category}
                     </div>
+                    <ul className="space-y-0.5 text-[11.5px] leading-snug text-white/95">
+                      {group.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="text-sky-300 mt-[1px]"
+                          >
+                            •
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>
@@ -221,14 +230,7 @@ export function ResumeView({ photoDataUrl, onPhotoChange }: ResumeViewProps) {
               </h4>
               <div className="flex items-center justify-between text-[11.5px]">
                 <span>English</span>
-                <div className="flex gap-1" aria-label="Fluent 5 out of 5">
-                  {[0, 1, 2, 3, 4].map((idx) => (
-                    <span
-                      key={idx}
-                      className="w-2.5 h-2.5 bg-sky-400 rounded-[1px]"
-                    />
-                  ))}
-                </div>
+                <span className="text-sky-300 font-medium">Fluent</span>
               </div>
             </div>
           </aside>
